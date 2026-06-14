@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leva - Mobilidade Urbana</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --secondary: #10b981;
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --text-light: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background-color: #020617;
+            color: var(--text-light);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Simulador de Smartphone */
+        .phone-container {
+            width: 100%;
+            max-width: 380px;
+            height: 750px;
+            background-color: var(--bg-dark);
+            border: 10px solid #334155;
+            border-radius: 36px;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+        }
+
+        /* Barra de Status Superior */
+        .status-bar {
+            height: 30px;
+            background: #000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            font-size: 11px;
+            color: #fff;
+        }
+
+        /* Conteúdo das Telas */
+        .app-content {
+            flex: 1;
+            position: relative;
+            overflow-y: auto;
+        }
+
+        .app-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-dark);
+            padding: 20px;
+            display: none; 
+            flex-direction: column;
+        }
+
+        .app-screen.active {
+            display: flex !important;
+        }
+
+        /* Logo e Tipografia */
+        .brand-logo {
+            font-size: 36px;
+            font-weight: 800;
+            color: var(--text-light);
+            letter-spacing: -1px;
+            margin-bottom: 5px;
+        }
+
+        .brand-logo span {
+            color: var(--secondary);
+        }
+
+        /* Botões */
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            border: 2px solid var(--primary);
+            color: var(--text-light);
+        }
+
+        /* Inputs */
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            background-color: var(--bg-card);
+            border: 1px solid #334155;
+            padding: 12px;
+            border-radius: 10px;
+            color: white;
+            font-size: 15px;
+            outline: none;
+        }
+
+        /* Mapa de simulação gráfico com pulsação de radar */
+        .mock-map {
+            width: 100%;
+            height: 180px;
+            background-color: #1e293b;
+            background-image: radial-gradient(#334155 2px, transparent 2px);
+            background-size: 20px 20px;
+            border-radius: 14px;
+            margin-bottom: 15px;
+            position: relative;
+            border: 1px solid #475569;
+            overflow: hidden;
+        }
+
+        .mock-pin {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            background-color: var(--secondary);
+            border: 3px solid white;
+            border-radius: 50%;
+            top: 45%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 2;
+        }
+
+        /* Efeito visual de pulsação do GPS ativo */
+        .gps-pulse {
+            position: absolute;
+            top: 45%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: 40px;
+            background: rgba(16, 185, 129, 0.2);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+            z-index: 1;
+        }
+
+        @keyframes pulse {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(2.5); opacity: 0; }
+        }
+
+        .info-card {
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid #334155;
+        }
+
+        .price-badge {
+            font-size: 26px;
+            color: var(--secondary);
+            font-weight: 700;
+        }
+
+        .alert-box {
+            background-color: rgba(239, 68, 68, 0.2);
+            border: 1px solid #ef4444;
+            color: #fca5a5;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        /* Menu Inferior */
+        .nav-bar {
+            height: 65px;
+            background-color: var(--bg-card);
+            border-top: 1px solid #334155;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+
+        .nav-item {
+            color: var(--text-muted);
+            font-size: 12px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        /* Pequena tag indicadora de sinal de GPS */
+        .gps-status-tag {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(15, 23, 42, 0.8);
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 10px;
+            color: var(--secondary);
+            border: 1px solid var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="phone-container">
+        <div class="status-bar">
+            <span>21:00</span>
+            <span>Leva App 🔋 100%</span>
+        </div>
+
+        <div class="app-content">
+            
+            <div id="screen-welcome" class="app-screen active">
+                <div style="margin-top: 80px; text-align: center;">
+                    <h1 class="brand-logo">Leva<span>.</span></h1>
+                    <p style="color: var(--text-muted);">Sua nova alternativa em mobilidade.</p>
+                </div>
+                <div style="margin-top: auto; margin-bottom: 40px; display: flex; flex-direction: column; gap: 12px;">
+                    <button class="btn" onclick="changeScreen('screen-passenger')">Pedir uma Viagem</button>
+                    <button class="btn btn-secondary" onclick="changeScreen('screen-driver')">Quero ser Motorista</button>
+                </div>
+            </div>
+
+            <div id="screen-passenger" class="app-screen">
+                <h3 style="margin-bottom: 15px;">Para onde vamos?</h3>
+                <div class="mock-map">
+                    <div class="mock-pin"></div>
+                    <div class="gps-pulse"></div>
+                    <div class="gps-status-tag" id="gps-tag">🛰️ GPS Ativo</div>
+                </div>
+                
+                <div class="input-group">
+                    <label>Sua Origem (Buscando via GPS)</label>
+                    <input type="text" id="user-location-input" value="Localizando pelo GPS..." readonly style="color: var(--secondary); font-weight: 500;">
+                </div>
+                
+                <div class="input-group">
+                    <label>Selecione o Destino (Distância)</label>
+                    <select id="select-distance" onchange="updatePrice()">
+                        <option value="5">Destino Próximo (5 km)</option>
+                        <option value="10">Destino Intermediário (10 km)</option>
+                        <option value="20">Destino Longo (20 km)</option>
+                    </select>
+                </div>
+
+                <div class="info-card">
+                    <p style="font-size: 13px; color: var(--text-muted);">Valor da Corrida:</p>
+                    <div class="price-badge" id="display-price">R$ 8,00</div>
+                </div>
+
+                <button class="btn" onclick="simulateSearch()">Solicitar Leva</button>
+            </div>
+
+            <div id="screen-driver" class="app-screen">
+                <h3 style="margin-bottom: 5px;">Seja um Motorista</h3>
+                <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 20px;">Aceitamos veículos a partir de 2006.</p>
+                
+                <div id="error-message" class="alert-box"></div>
+
+                <div class="input-group">
+                    <label>Modelo do Veículo</label>
+                    <input type="text" id="car-model" placeholder="Ex: Corolla, Uno, Onix">
+                </div>
+                <div class="input-group">
+                    <label>Ano do Veículo</label>
+                    <input type="number" id="car-year" placeholder="Ex: 2012">
+                </div>
+                <div class="input-group">
+                    <label>Placa do Veículo</label>
+                    <input type="text" id="car-plate" placeholder="Ex: BRA2E19" style="text-transform: uppercase;">
+                </div>
+
+                <button class="btn" onclick="processDriverRegister()">Cadastrar Veículo</button>
+            </div>
+
+            <div id="screen-match" class="app-screen" style="justify-content: center; align-items: center; text-align: center;">
+                <div id="match-icon" style="font-size: 40px; margin-bottom: 20px;">🔄</div>
+                <h4 id="match-status">Procurando motoristas parceiros...</h4>
+                <p id="match-desc" style="color: var(--text-muted); font-size: 13px; margin-top: 10px;">Aguarde enquanto calculamos a rota.</p>
+                <div id="gps-tracking-info" style="margin-top: 15px; font-size: 12px; color: #fca5a5; display: none;">
+                    🛰️ Monitoramento de telemetria ativo via satélite.
+                </div>
+                <button id="btn-cancel-match" class="btn btn-secondary" style="margin-top: 30px;" onclick="changeScreen('screen-welcome')">Cancelar</button>
+            </div>
+
+        </div>
+
+        <div class="nav-bar">
+            <button class="nav-item active" id="nav-welcome" onclick="changeScreen('screen-welcome')">🏠<br>Início</button>
+            <button class="nav-item" id="nav-passenger" onclick="changeScreen('nav-passenger')">📍<br>Viajar</button>
+            <button class="nav-item" id="nav-driver" onclick="changeScreen('screen-driver')">🚗<br>Dirigir</button>
+        </div>
+    </div>
+
+    <script>
+        let gpsWatchId = null;
+
+        window.onload = function() {
+            updatePrice();
+        };
+
+        function changeScreen(screenId) {
+            // Ajuste caso cliquem com o ID do botão em vez da tela
+            if (screenId === 'nav-passenger') screenId = 'screen-passenger';
+
+            const screens = document.querySelectorAll('.app-screen');
+            screens.forEach(screen => {
+                screen.classList.remove('active');
+                screen.style.display = 'none';
+            });
+
+            const activeScreen = document.getElementById(screenId);
+            if(activeScreen) {
+                activeScreen.classList.add('active');
+                activeScreen.style.display = 'flex';
+            }
+
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            if(screenId === 'screen-welcome') document.getElementById('nav-welcome').classList.add('active');
+            if(screenId === 'screen-passenger') {
+                document.getElementById('nav-passenger').classList.add('active');
+                startGpsTracking(); 
+            } else {
+                stopGpsTracking(); 
+            }
+            if(screenId === 'screen-driver') document.getElementById('nav-driver').classList.add('active');
+        }
+
+        function startGpsTracking() {
+            const locationInput = document.getElementById('user-location-input');
+            const gpsTag = document.getElementById('gps-tag');
+
+            if ("geolocation" in navigator) {
+                const gpsOptions = {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 0
+                };
+
+                gpsWatchId = navigator.geolocation.watchPosition(
+                    (position) => {
+                        const lat = position.coords.latitude.toFixed(5);
+                        const lon = position.coords.longitude.toFixed(5);
+                        const speed = position.coords.speed ? `${(position.coords.speed * 3.6).toFixed(0)} km/h` : 'Estático';
+                        
+                        locationInput.value = `Lat: ${lat}, Lon: ${lon} (${speed})`;
+                        gpsTag.innerText = "🛰️ GPS Sincronizado";
+                        gpsTag.style.borderColor = "var(--secondary)";
+                        gpsTag.style.color = "var(--secondary)";
+                    }, 
+                    (error) => {
+                        console.warn("Erro de GPS: ", error.message);
+                        // Fallback em caso de erro ou falta de HTTPS/Servidor
+                        locationInput.value = "Lat: -23.55052, Lon: -46.63330 (Simulado)";
+                        gpsTag.innerText = "⚠️ Modo Simulação (Sem HTTPS)";
+                        gpsTag.style.borderColor = "#
